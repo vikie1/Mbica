@@ -4,44 +4,38 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.vikie1.github.mbica.ui.screen.AppViewModelProvider
+import io.vikie1.github.mbica.ui.screen.ScreensManager
+import io.vikie1.github.mbica.ui.screen.ScreensManagerViewModel
 import io.vikie1.github.mbica.ui.theme.MbicaTheme
 
 class MainActivity : ComponentActivity() {
+    private val screensViewModel: ScreensManagerViewModel by viewModels {
+        AppViewModelProvider.Factory()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Keep the system splash screen on screen until initial loading finishes
+        splashScreen.setKeepOnScreenCondition { screensViewModel.startScreen.value == null }
         setContent {
             MbicaTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+                val startDestination by screensViewModel.startScreen.collectAsStateWithLifecycle()
+
+                // Exit splashscreen and initialise Screens once the real starting route is ready
+                startDestination?.let { resolvedStart ->
+                    ScreensManager(
+                        startDestination = resolvedStart,
+                        viewModel = screensViewModel
                     )
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MbicaTheme {
-        Greeting("Android")
     }
 }
