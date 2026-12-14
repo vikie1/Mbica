@@ -24,7 +24,12 @@ fun ScreensManager(
     val navigator = Navigator(navigationState)
 
     val entryProvider = entryProvider {
-        entry<HomeScreen> { HomeScreen(modifier = Modifier.fillMaxSize()) }
+        entry<HomeScreen> {
+            HomeScreen(
+                navigateToSettings = { navigator.navigate(SettingsScreen) },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
         entry<SettingsScreen> { SettingsScreen(modifier = Modifier.fillMaxSize()) }
     }
 

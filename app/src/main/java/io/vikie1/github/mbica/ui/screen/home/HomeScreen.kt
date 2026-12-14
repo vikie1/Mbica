@@ -17,14 +17,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.NavKey
 import io.vikie1.github.mbica.R
+import io.vikie1.github.mbica.ui.components.BottomNavigationBar
+import io.vikie1.github.mbica.ui.components.BottomNavigationItems
 import kotlinx.serialization.Serializable
 
 @Serializable
 data object HomeScreen: NavKey
 
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier) {
-    Scaffold(modifier) { innerPadding ->
+fun HomeScreen(
+    navigateToSettings: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Scaffold(
+        modifier,
+        bottomBar = {
+            BottomNavigationBar(
+                currentDestination = BottomNavigationItems.HOME,
+                onDestinationUpdate = { destination ->
+                    when(destination) {
+                        BottomNavigationItems.HOME -> {}
+                        BottomNavigationItems.SETTINGS -> navigateToSettings()
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
         PageLayout(modifier = Modifier.fillMaxSize().padding(innerPadding))
     }
 }
