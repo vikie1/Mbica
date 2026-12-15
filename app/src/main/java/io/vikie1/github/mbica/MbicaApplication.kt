@@ -7,6 +7,6 @@ class MbicaApplication: Application() {
 
     override fun onCreate() {
         super.onCreate()
-        container = MbicaApplicationContainer()
+        container = MbicaApplicationContainer(this)
     }
 }

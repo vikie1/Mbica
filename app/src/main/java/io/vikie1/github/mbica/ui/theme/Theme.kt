@@ -1,7 +1,9 @@
 package io.vikie1.github.mbica.ui.theme
 
+import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -9,8 +11,25 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.vikie1.github.mbica.data.dto.ThemeSettings
+import io.vikie1.github.mbica.data.repository.SettingsRepository
+import io.vikie1.github.mbica.ui.screen.AppViewModelProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val LightColorScheme = lightColorScheme(
     primary = primaryLight,
@@ -259,14 +278,26 @@ fun MbicaTheme(
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+    val viewModel: ThemeViewModel = viewModel(factory = AppViewModelProvider.Factory())
+    val themeSettings by viewModel.themeSettings.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    val colorScheme = remember(
+        context,
+        dynamicColor,
+        themeSettings.dynamicColor,
+        darkTheme,
+        themeSettings.colourScheme,
+        themeSettings.contrast
+    ) {
+        fetchTheme(
+            context = context,
+            dynamicColor = dynamicColor,
+            userDynamicColorPreference = themeSettings.dynamicColor,
+            darkTheme = darkTheme,
+            colourScheme = themeSettings.colourScheme,
+            contrast = themeSettings.contrast
+        )
     }
 
     MaterialTheme(
@@ -275,3 +306,57 @@ fun MbicaTheme(
         content = content
     )
 }
+
+class ThemeViewModel(private val settingsRepository: SettingsRepository): ViewModel() {
+    private val _themeSettings = MutableStateFlow(
+        ThemeSettings(
+            true,
+            MbicaColourScheme.SYSTEM_DEFAULT,
+            MbicaColourSchemeContrast.DEFAULT
+        )
+    )
+    val themeSettings: StateFlow<ThemeSettings> = _themeSettings.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                settingsRepository.theme.collectLatest { savedTheme ->
+                    _themeSettings.update { savedTheme }
+                }
+            }
+        }
+    }
+}
+
+private fun fetchTheme(
+    context: Context,
+    dynamicColor: Boolean,
+    userDynamicColorPreference: Boolean,
+    darkTheme: Boolean,
+    colourScheme: MbicaColourScheme,
+    contrast: MbicaColourSchemeContrast
+): ColorScheme {
+    return when {
+        userDynamicColorPreference && dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+            if (darkTheme) dynamicDarkColorScheme(context)
+            else dynamicLightColorScheme(context)
+        }
+        colourScheme == MbicaColourScheme.DARK && contrast == MbicaColourSchemeContrast.DEFAULT -> DarkColorScheme
+        colourScheme == MbicaColourScheme.DARK && contrast == MbicaColourSchemeContrast.MEDIUM_CONTRAST -> MediumContrastDarkColorScheme
+        colourScheme == MbicaColourScheme.DARK && contrast == MbicaColourSchemeContrast.HIGH_CONTRAST -> HighContrastDarkColorScheme
+        colourScheme == MbicaColourScheme.LIGHT && contrast == MbicaColourSchemeContrast.DEFAULT -> LightColorScheme
+        colourScheme == MbicaColourScheme.LIGHT && contrast == MbicaColourSchemeContrast.MEDIUM_CONTRAST -> MediumContrastLightColorScheme
+        colourScheme == MbicaColourScheme.LIGHT && contrast == MbicaColourSchemeContrast.HIGH_CONTRAST -> HighContrastLightColorScheme
+        colourScheme == MbicaColourScheme.SYSTEM_DEFAULT && !darkTheme && contrast == MbicaColourSchemeContrast.MEDIUM_CONTRAST -> MediumContrastLightColorScheme
+        colourScheme == MbicaColourScheme.SYSTEM_DEFAULT && !darkTheme && contrast == MbicaColourSchemeContrast.HIGH_CONTRAST -> HighContrastLightColorScheme
+        colourScheme == MbicaColourScheme.SYSTEM_DEFAULT && darkTheme && contrast == MbicaColourSchemeContrast.MEDIUM_CONTRAST -> MediumContrastDarkColorScheme
+        colourScheme == MbicaColourScheme.SYSTEM_DEFAULT && darkTheme && contrast == MbicaColourSchemeContrast.HIGH_CONTRAST -> HighContrastDarkColorScheme
+        else -> {
+            if (darkTheme) DarkColorScheme
+            else LightColorScheme
+        }
+    }
+}
+
+enum class MbicaColourScheme { DARK, LIGHT, SYSTEM_DEFAULT }
+enum class MbicaColourSchemeContrast{ MEDIUM_CONTRAST, HIGH_CONTRAST, DEFAULT }

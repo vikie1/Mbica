@@ -6,13 +6,23 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.NavKey
 import io.vikie1.github.mbica.MbicaApplication
+import io.vikie1.github.mbica.ui.screen.settings.SettingsViewModel
+import io.vikie1.github.mbica.ui.theme.ThemeViewModel
 
 object AppViewModelProvider {
     fun Factory(key: NavKey? = null) = viewModelFactory {
         initializer {
             ScreensManagerViewModel()
         }
+
+        initializer {
+            ThemeViewModel(mbicaApplication().container.settingsRepository)
+        }
+
+        initializer {
+            SettingsViewModel(mbicaApplication().container.settingsRepository)
+        }
     }
 }
 
-fun CreationExtras.frkStaffApplication(): MbicaApplication = (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as MbicaApplication)
+fun CreationExtras.mbicaApplication(): MbicaApplication = (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as MbicaApplication)
