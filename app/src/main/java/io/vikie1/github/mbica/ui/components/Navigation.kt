@@ -3,15 +3,15 @@ package io.vikie1.github.mbica.ui.components
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.serialization.NavKeySerializer
@@ -49,23 +49,33 @@ fun rememberNavState(
 @Composable
 fun BottomNavigationBar(
     currentDestination: BottomNavigationItems,
-    onDestinationUpdate: (BottomNavigationItems) -> Unit,
+    content: @Composable (() -> Unit),
+    onDestinationUpdate: (BottomNavigationItems) -> Unit
 ) {
-    ShortNavigationBar {
-        BottomNavigationItems.entries.forEachIndexed { index, item ->
-            ShortNavigationBarItem(
-                icon = {
-                    Icon(
-                        painter = painterResource(item.icon),
-                        contentDescription = stringResource(item.label)
-                    )
-                },
-                label = { Text(stringResource(item.label)) },
-                selected = currentDestination.ordinal == index,
-                onClick = { onDestinationUpdate(item) },
-            )
+    NavigationSuiteScaffold(
+        content =content,
+        navigationSuiteItems = {
+            BottomNavigationItems.entries.forEachIndexed { index, destination ->
+                item(
+                    icon = {
+                        Icon(
+                            painter = painterResource(destination.icon),
+                            contentDescription = stringResource(destination.label)
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = stringResource(destination.label),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    selected = currentDestination.ordinal == index,
+                    onClick = { onDestinationUpdate(destination) },
+                )
+            }
         }
-    }
+    )
 }
 
 enum class BottomNavigationItems (

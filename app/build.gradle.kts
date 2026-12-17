@@ -52,6 +52,10 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.navigation)
     implementation(libs.androidx.splashscreen)
     implementation(libs.androidx.datastore)
+    implementation(libs.androidx.material3.adaptive)
+    implementation(libs.androidx.material3.adaptive.layout)
+    implementation(libs.androidx.material3.adaptive.navigation)
+    implementation(libs.androidx.material3.adaptive.navigation.suite)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

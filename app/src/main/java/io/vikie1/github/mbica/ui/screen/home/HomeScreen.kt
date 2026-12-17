@@ -29,22 +29,21 @@ fun HomeScreen(
     navigateToSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Scaffold(
-        modifier,
-        bottomBar = {
-            BottomNavigationBar(
-                currentDestination = BottomNavigationItems.HOME,
-                onDestinationUpdate = { destination ->
-                    when(destination) {
-                        BottomNavigationItems.HOME -> {}
-                        BottomNavigationItems.SETTINGS -> navigateToSettings()
-                    }
-                }
-            )
+    BottomNavigationBar(
+        currentDestination = BottomNavigationItems.HOME,
+        content = {
+            Scaffold(modifier) { innerPadding ->
+                PageLayout(modifier = Modifier.fillMaxSize().padding(innerPadding))
+            }
+        },
+        onDestinationUpdate = { destination ->
+            when(destination) {
+                BottomNavigationItems.HOME -> {}
+                BottomNavigationItems.SETTINGS -> navigateToSettings()
+            }
         }
-    ) { innerPadding ->
-        PageLayout(modifier = Modifier.fillMaxSize().padding(innerPadding))
-    }
+    )
+
 }
 
 @Composable
