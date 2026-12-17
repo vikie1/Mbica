@@ -4,7 +4,10 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,6 +19,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.serialization.NavKeySerializer
 import androidx.savedstate.compose.serialization.serializers.MutableStateSerializer
+import androidx.window.core.layout.WindowSizeClass
 import io.vikie1.github.mbica.R
 import io.vikie1.github.mbica.ui.navigation.NavigationState
 
@@ -52,11 +56,34 @@ fun BottomNavigationBar(
     content: @Composable (() -> Unit),
     onDestinationUpdate: (BottomNavigationItems) -> Unit
 ) {
+    val adaptiveInfo = currentWindowAdaptiveInfoV2()
+    val customSuiteType = with(adaptiveInfo) {
+        when {
+            // 1. Portrait phones (width < 600dp) -> Bottom Navigation Bar
+            !windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) -> {
+                NavigationSuiteType.ShortNavigationBarCompact
+            }
+            // 2. Landscape phones (height < 480dp) -> Navigation Rail
+            !windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND) -> {
+                NavigationSuiteType.WideNavigationRailCollapsed
+            }
+            // 3. Expanded screens (width >= 840dp & height >= 480dp) -> Navigation Drawer
+            windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) -> {
+                NavigationSuiteType.WideNavigationRailExpanded
+            }
+            // 4. Medium screens (600dp <= width < 840dp & height >= 480dp) -> Navigation Rail
+            else -> {
+                NavigationSuiteType.WideNavigationRailCollapsed
+            }
+        }
+    }
     NavigationSuiteScaffold(
-        content =content,
-        navigationSuiteItems = {
+        content = content,
+        navigationSuiteType = customSuiteType,
+        navigationItems = {
             BottomNavigationItems.entries.forEachIndexed { index, destination ->
-                item(
+                NavigationSuiteItem(
+                    navigationSuiteType = customSuiteType,
                     icon = {
                         Icon(
                             painter = painterResource(destination.icon),
