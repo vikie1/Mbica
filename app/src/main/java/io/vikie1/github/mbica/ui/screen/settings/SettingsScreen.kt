@@ -21,6 +21,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,6 +39,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import io.vikie1.github.mbica.R
 import io.vikie1.github.mbica.data.dto.ThemeSettings
+import io.vikie1.github.mbica.ui.components.TitleTopBar
 import io.vikie1.github.mbica.ui.screen.AppViewModelProvider
 import io.vikie1.github.mbica.ui.theme.MbicaColourScheme
 import io.vikie1.github.mbica.ui.theme.MbicaColourSchemeContrast
@@ -48,15 +50,24 @@ data object SettingsScreen : NavKey
 
 @Composable
 fun SettingsScreen(
+    navigateUp: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = viewModel(factory = AppViewModelProvider.Factory())
 ) {
     val themeUiState = viewModel.themeUiState.collectAsStateWithLifecycle().value
-    val scrollBehavior  = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val scrollBehavior  = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            TitleTopBar(
+                title = R.string.settings,
+                navigationIcon = R.drawable.arrow_back_24px,
+                navigationDescription = R.string.navigate_back,
+                navigationAction = navigateUp,
+                scrollBehavior = scrollBehavior
+            )
+        }
     ) { innerPadding ->
         PageLayout(
             themeSettings = themeUiState,

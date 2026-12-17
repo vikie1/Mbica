@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,11 +16,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.NavKey
 import io.vikie1.github.mbica.R
 import io.vikie1.github.mbica.ui.components.BottomNavigationBar
 import io.vikie1.github.mbica.ui.components.BottomNavigationItems
+import io.vikie1.github.mbica.ui.components.IconTopBar
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -29,10 +33,17 @@ fun HomeScreen(
     navigateToSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+
     BottomNavigationBar(
         currentDestination = BottomNavigationItems.HOME,
         content = {
-            Scaffold(modifier) { innerPadding ->
+            Scaffold(
+                modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+                topBar = {
+                    IconTopBar(scrollBehavior = scrollBehavior)
+                }
+            ) { innerPadding ->
                 PageLayout(modifier = Modifier.fillMaxSize().padding(innerPadding))
             }
         },

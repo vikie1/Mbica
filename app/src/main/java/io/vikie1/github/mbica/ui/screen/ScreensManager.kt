@@ -30,7 +30,12 @@ fun ScreensManager(
                 modifier = Modifier.fillMaxSize()
             )
         }
-        entry<SettingsScreen> { SettingsScreen(modifier = Modifier.fillMaxSize()) }
+        entry<SettingsScreen> {
+            SettingsScreen(
+                navigateUp = { navigator.goBack() },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
     }
 
     NavDisplay(

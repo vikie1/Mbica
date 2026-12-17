@@ -16,4 +16,5 @@
     <string name="dropdown_open">Dropdown open</string>
     <string name="dropdown_closed">Dropdown closed</string>
     <string name="contrast">Contrast</string>
+    <string name="navigate_back">Navigate back</string>
 </resources>
