@@ -40,7 +40,7 @@ class SettingsViewModel(private val settingsRepository: SettingsRepository): Vie
     private fun saveColourScheme(colourScheme: MbicaColourScheme) {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                settingsRepository.saveColourScheme(themeUiState.value.colourScheme)
+                settingsRepository.saveColourScheme(colourScheme)
             }
         }
     }
@@ -48,7 +48,7 @@ class SettingsViewModel(private val settingsRepository: SettingsRepository): Vie
     private fun saveDynamicColorPrefs(dynamicColor: Boolean) {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                settingsRepository.saveDynamicColourOption(themeUiState.value.dynamicColor)
+                settingsRepository.saveDynamicColourOption(dynamicColor)
             }
         }
     }
@@ -56,7 +56,7 @@ class SettingsViewModel(private val settingsRepository: SettingsRepository): Vie
     private fun saveContrast(contrast: MbicaColourSchemeContrast) {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                settingsRepository.saveColourSchemeContrast(themeUiState.value.contrast)
+                settingsRepository.saveColourSchemeContrast(contrast)
             }
         }
     }
