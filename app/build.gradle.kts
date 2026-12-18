@@ -50,6 +50,42 @@ android {
                     ":${properties.getProperty("CLOUDINARY_API_SECRET")}" +
                     "@${properties.getProperty("CLOUDINARY_NAME")}\""
         )
+        buildConfigField(
+            "String",
+            "GITHUB_USERNAME",
+            "\"${properties.getProperty("GITHUB_USERNAME")}\""
+        )
+        buildConfigField(
+            "String",
+            "GITHUB_TOKEN",
+            "\"${properties.getProperty("GITHUB_TOKEN")}\""
+        )
+        buildConfigField(
+            "String",
+            "PERSONAL_IMAGES_LIST_REPO",
+            "\"${properties.getProperty("IMAGE_LIST_REPO_NAME")}\""
+        )
+        buildConfigField(
+            "String",
+            "PERSONAL_IMAGES_LIST_FILE",
+            "\"${properties.getProperty("IMAGE_LIST_FILE_PATH")}\""
+        )
+        buildConfigField(
+            "String",
+            "PERSONAL_IMAGES_LIST_LINK",
+            "\"https://${properties.getProperty("GITHUB_USERNAME")}" +
+                    ".github.io/" +
+                    "${properties.getProperty("IMAGE_LIST_REPO_NAME")}/" +
+                    "${properties.getProperty("IMAGE_LIST_FILE_PATH")}\""
+        )
+        buildConfigField(
+            "String",
+            "PERSONAL_IMAGES_LIST_UPLOAD_REPO",
+            "\"https://github.com/" +
+                    "${properties.getProperty("GITHUB_USERNAME")}/" +
+                    "${properties.getProperty("IMAGE_LIST_REPO_NAME")}/" +
+                    "contents/${properties.getProperty("IMAGE_LIST_FILE_PATH")}\""
+        )
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -92,6 +128,8 @@ dependencies {
     implementation(libs.androidx.material3.adaptive.navigation)
     implementation(libs.androidx.material3.adaptive.navigation.suite)
     implementation(libs.cloudinary)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.coil.compose)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
