@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -17,6 +19,38 @@ android {
         versionCode = 1
         versionName = "0.0.1"
 
+        //load the values from .properties files
+        val properties = Properties()
+        val keystoreFile = project.rootProject.file("secrets.properties")
+        properties.load(keystoreFile.inputStream())
+        buildConfigField(
+            "String",
+            "CLOUDINARY_API_KEY",
+            "\"${properties.getProperty("CLOUDINARY_API_KEY")}\""
+        )
+        buildConfigField(
+            "String",
+            "CLOUDINARY_API_SECRET",
+            "\"${properties.getProperty("CLOUDINARY_API_SECRET")}\""
+        )
+        buildConfigField(
+            "String",
+            "CLOUDINARY_NAME",
+            "\"${properties.getProperty("CLOUDINARY_NAME")}\""
+        )
+        buildConfigField(
+            "String",
+            "CLOUDINARY_UPLOAD_PRESET",
+            "\"${properties.getProperty("CLOUDINARY_MBICA_UPLOADS")}\""
+        )
+        buildConfigField(
+            "String",
+            "CLOUDINARY_URL",
+            "\"cloudinary://${properties.getProperty("CLOUDINARY_API_KEY")}" +
+                    ":${properties.getProperty("CLOUDINARY_API_SECRET")}" +
+                    "@${properties.getProperty("CLOUDINARY_NAME")}\""
+        )
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -34,6 +68,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -56,6 +91,7 @@ dependencies {
     implementation(libs.androidx.material3.adaptive.layout)
     implementation(libs.androidx.material3.adaptive.navigation)
     implementation(libs.androidx.material3.adaptive.navigation.suite)
+    implementation(libs.cloudinary)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
