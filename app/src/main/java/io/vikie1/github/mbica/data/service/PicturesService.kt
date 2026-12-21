@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.logging.Logger
 
 class PicturesService(private val picturesDao: MyPicturesDao): PicturesRepository {
     override val potd: Flow<Uri> = flow {
@@ -67,7 +66,6 @@ class PicturesService(private val picturesDao: MyPicturesDao): PicturesRepositor
         return callbackFlow {
             var uploadStatus = Pair<LoadingStatus, LoadingStatus>(first = LoadingStatus.Started, second = LoadingStatus.Default)
             trySend(uploadStatus)
-            Log.i("Pictures service", uploadStatus.toString())
 
             withContext(Dispatchers.IO) {
                 val imageJsonDataList: ArrayList<JSONObject> = ArrayList()
@@ -81,7 +79,6 @@ class PicturesService(private val picturesDao: MyPicturesDao): PicturesRepositor
                         )
                     )
                     trySend(uploadStatus)
-                    Log.i("Pictures service", uploadStatus.toString())
 
                     uploadImageToCloudinary(
                         BuildConfig.CLOUDINARY_UPLOAD_PRESET,
@@ -91,7 +88,6 @@ class PicturesService(private val picturesDao: MyPicturesDao): PicturesRepositor
                             is LoadingStatus.Default, is LoadingStatus.Progress, is LoadingStatus.Started, is LoadingStatus.Error, is LoadingStatus.PostLoadingProcessing, is LoadingStatus.PreLoadingProcessing -> {
                                 uploadStatus = uploadStatus.copy(second = imageUploadStatus)
                                 trySend(uploadStatus)
-                                Log.i("Pictures service", uploadStatus.toString())
                             }
 
                             is LoadingStatus.Success -> {
@@ -102,7 +98,6 @@ class PicturesService(private val picturesDao: MyPicturesDao): PicturesRepositor
                                             result["secure_url"].toString().toUri()
                                         )
                                     )
-                                    Log.i("Pictures service", uploadStatus.toString())
                                     val imageData: Map<String, String> = mapOf(
                                         "secure_url" to result["secure_url"].toString(),
                                         "asset_id" to result["asset_id"].toString(),
@@ -114,7 +109,6 @@ class PicturesService(private val picturesDao: MyPicturesDao): PicturesRepositor
                                     uploadStatus = uploadStatus.copy(
                                         second = LoadingStatus.Success(Uri.EMPTY)
                                     )
-                                    Log.i("Pictures service", uploadStatus.toString())
                                 }
                                 trySend(uploadStatus)
                                 count++
@@ -130,7 +124,6 @@ class PicturesService(private val picturesDao: MyPicturesDao): PicturesRepositor
                     first = LoadingStatus.Success(StringResource(R.string.done))
                 )
                 trySend(uploadStatus)
-                Log.i("Pictures service", uploadStatus.toString())
             }
 
             awaitClose {  }
