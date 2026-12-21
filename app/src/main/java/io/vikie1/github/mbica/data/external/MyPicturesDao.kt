@@ -48,6 +48,8 @@ class MyPicturesDao {
             setRequestProperty("Authorization", "Bearer ${BuildConfig.GITHUB_TOKEN}")
             setRequestProperty("Accept", "application/vnd.github+json")
             setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            setRequestProperty("User-Agent", "mbica-android-app") // Required by GitHub API
+            setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
         }
 
         putConn.outputStream.use { os ->
@@ -69,6 +71,8 @@ class MyPicturesDao {
             requestMethod = "GET"
             setRequestProperty("Accept", "application/vnd.github+json")
             setRequestProperty("Authorization", "Bearer ${BuildConfig.GITHUB_TOKEN}")
+            setRequestProperty("User-Agent", "mbica-android-app") // Required by GitHub API
+            setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
         }
 
         try {

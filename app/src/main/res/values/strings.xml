@@ -19,4 +19,8 @@
     <string name="navigate_back">Navigate back</string>
     <string name="image_upload_success_writing_link_to_repository">Image upload success... writing link to repository</string>
     <string name="added_image_link_to_repository">Added image link to repository</string>
+    <string name="no_media_selected">No media selected</string>
+    <string name="selected_image">Secret image</string>
+    <string name="upload_image">Upload image</string>
+    <string name="done">Done</string>
 </resources>

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.NavKey
 import io.vikie1.github.mbica.MbicaApplication
+import io.vikie1.github.mbica.ui.screen.home.HomeViewModel
 import io.vikie1.github.mbica.ui.screen.settings.SettingsViewModel
 import io.vikie1.github.mbica.ui.theme.ThemeViewModel
 
@@ -21,6 +22,10 @@ object AppViewModelProvider {
 
         initializer {
             SettingsViewModel(mbicaApplication().container.settingsRepository)
+        }
+
+        initializer {
+            HomeViewModel(mbicaApplication().container.picturesRepository)
         }
     }
 }

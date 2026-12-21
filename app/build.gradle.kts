@@ -81,7 +81,7 @@ android {
         buildConfigField(
             "String",
             "PERSONAL_IMAGES_LIST_UPLOAD_REPO",
-            "\"https://github.com/" +
+            "\"https://api.github.com/repos/" +
                     "${properties.getProperty("GITHUB_USERNAME")}/" +
                     "${properties.getProperty("IMAGE_LIST_REPO_NAME")}/" +
                     "contents/${properties.getProperty("IMAGE_LIST_FILE_PATH")}\""
