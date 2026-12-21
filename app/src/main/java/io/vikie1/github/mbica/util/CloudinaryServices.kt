@@ -1,6 +1,5 @@
 package io.vikie1.github.mbica.util
 
-import android.content.Context
 import android.net.Uri
 import com.cloudinary.android.MediaManager
 import com.cloudinary.android.callback.ErrorInfo
@@ -8,7 +7,7 @@ import com.cloudinary.android.callback.UploadCallback
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
-fun uploadImageToCloudinary(context: Context, preset: String, filePath: Uri): Flow<LoadingStatus> {
+fun uploadImageToCloudinary(preset: String, filePath: Uri): Flow<LoadingStatus> {
     return callbackFlow {
         MediaManager.get()
             .upload(filePath)

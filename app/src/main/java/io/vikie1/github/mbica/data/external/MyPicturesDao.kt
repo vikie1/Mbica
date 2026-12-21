@@ -4,6 +4,7 @@ import android.util.Base64
 import io.vikie1.github.mbica.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -88,6 +89,7 @@ class MyPicturesDao {
             String(decodedBytes, Charsets.UTF_8)
         } finally {
             conn.disconnect()
+            JSONArray().toString()
         }
     }
 }

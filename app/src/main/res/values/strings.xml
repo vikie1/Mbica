@@ -17,4 +17,6 @@
     <string name="dropdown_closed">Dropdown closed</string>
     <string name="contrast">Contrast</string>
     <string name="navigate_back">Navigate back</string>
+    <string name="image_upload_success_writing_link_to_repository">Image upload success... writing link to repository</string>
+    <string name="added_image_link_to_repository">Added image link to repository</string>
 </resources>
