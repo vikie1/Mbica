@@ -1,7 +1,6 @@
 package io.vikie1.github.mbica.data.service
 
 import android.net.Uri
-import android.util.Log
 import androidx.core.net.toUri
 import io.vikie1.github.mbica.BuildConfig
 import io.vikie1.github.mbica.R
