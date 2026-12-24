@@ -22,6 +22,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.Clock
+import java.time.LocalDate
+import kotlin.math.abs
 
 class PicturesService(private val picturesDao: MyPicturesDao): PicturesRepository {
     override val myPicturesList: Flow<List<Uri>> = flow {
@@ -37,13 +40,18 @@ class PicturesService(private val picturesDao: MyPicturesDao): PicturesRepositor
         myPicturesList.map {
             Source(
                 sourceName = R.string.personal_repository,
-                sourceImg = it.random()
+                sourceImg = it[abs( // make the value selected to be consistent accross the day
+                    LocalDate.now(Clock.systemDefaultZone()).toEpochDay().hashCode()
+                ) % it.size]
             )
         }
     ) {
         listOf(it[0])
     }
-    override val potd: Flow<Source>  = sources.map { sources -> sources.random() }
+    override val potd: Flow<Source>  = sources.map { sources ->
+        val dayKey = LocalDate.now(Clock.systemDefaultZone()).toEpochDay()
+        sources[abs(dayKey.hashCode()) % sources.size] // change value once a day
+    }
 
     override suspend fun savePicture(imagePath: Uri): Flow<LoadingStatus> {
         return callbackFlow {
