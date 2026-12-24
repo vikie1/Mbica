@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +38,7 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.vikie1.github.mbica.R
+import io.vikie1.github.mbica.data.dto.Source
 import io.vikie1.github.mbica.ui.components.BottomNavigationBar
 import io.vikie1.github.mbica.ui.components.BottomNavigationItems
 import io.vikie1.github.mbica.ui.components.IconTopBar
@@ -57,6 +59,7 @@ fun HomeScreen(
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
     val loadingStatus = viewModel.uploadStatus.collectAsStateWithLifecycle().value
     val potd = viewModel.potd.collectAsStateWithLifecycle().value
+    val sources = viewModel.imageSources.collectAsStateWithLifecycle().value
 
     BottomNavigationBar(
         currentDestination = BottomNavigationItems.HOME,
@@ -69,7 +72,8 @@ fun HomeScreen(
             ) { innerPadding ->
                 PageLayout(
                     uploadStatus = loadingStatus,
-                    potd = potd,
+                    potd,
+                    sources,
                     onSelectImages = viewModel::uploadImage,
                     modifier = Modifier
                         .fillMaxSize()
@@ -90,7 +94,8 @@ fun HomeScreen(
 @Composable
 private fun PageLayout(
     uploadStatus: LoadingStatus,
-    potd: Uri,
+    potd: Source,
+    sources: List<Source>,
     modifier: Modifier = Modifier,
     onSelectImages: (List<Uri>) -> Unit = {}
 ) {
@@ -104,8 +109,8 @@ private fun PageLayout(
             ImageInputField(uploadStatus, onSelectImages)
         }
         item {
-            Potd(
-                imageUri = potd,
+            ImagePreview(
+                imageUri = potd.sourceImg,
                 source = R.string.potd
             )
         }
@@ -121,11 +126,14 @@ private fun PageLayout(
                 HorizontalDivider(Modifier.fillMaxWidth())
             }
         }
+        items(items = sources, key = { it.hashCode() }) {
+            ImagePreview(it.sourceImg, it.sourceName)
+        }
     }
 }
 
 @Composable
-private fun Potd(imageUri: Uri, @StringRes source: Int, modifier: Modifier = Modifier) {
+private fun ImagePreview(imageUri: Uri, @StringRes source: Int, modifier: Modifier = Modifier) {
     Card(modifier = modifier.clickable(onClick = {})) {
         Box {
             AsyncImage(

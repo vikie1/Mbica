@@ -27,7 +27,7 @@ class WallpaperUpdateWorker(
     val picturesRepository = application.container.picturesRepository
 
     override suspend fun doWork(): Result {
-        return setWallpaperFromPotd(application, picturesRepository.potd.first())
+        return setWallpaperFromPotd(application, picturesRepository.potd.first().sourceImg)
     }
 
     private suspend fun setWallpaperFromPotd(

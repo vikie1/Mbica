@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.core.net.toUri
 import io.vikie1.github.mbica.BuildConfig
 import io.vikie1.github.mbica.R
+import io.vikie1.github.mbica.data.dto.Source
 import io.vikie1.github.mbica.data.external.MyPicturesDao
 import io.vikie1.github.mbica.data.repository.PicturesRepository
 import io.vikie1.github.mbica.util.LoadingStatus
@@ -15,17 +16,34 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
 class PicturesService(private val picturesDao: MyPicturesDao): PicturesRepository {
-    override val potd: Flow<Uri> = flow {
-        val imageList = JSONArray(picturesDao.fetchList())
-        val imageJSONObjectList = imageList.toJSONObjectList()
-        emit(imageJSONObjectList.random().getString("secure_url").toUri())
+    override val myPicturesList: Flow<List<Uri>> = flow {
+        emit(
+            JSONArray(picturesDao.fetchList())
+            .toJSONObjectList()
+            .map { picturesObjects ->
+                picturesObjects.getString("secure_url").toUri()
+            }
+        )
     }
+    override val sources: Flow<List<Source>> = combine(
+        myPicturesList.map {
+            Source(
+                sourceName = R.string.personal_repository,
+                sourceImg = it.random()
+            )
+        }
+    ) {
+        listOf(it[0])
+    }
+    override val potd: Flow<Source>  = sources.map { sources -> sources.random() }
 
     override suspend fun savePicture(imagePath: Uri): Flow<LoadingStatus> {
         return callbackFlow {
