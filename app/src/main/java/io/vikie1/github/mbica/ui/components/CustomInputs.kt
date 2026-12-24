@@ -53,7 +53,7 @@ fun ImageInputField(
 
     Box(
         modifier = modifier
-            .height(dimensionResource(R.dimen.image_height_small))
+            .height(dimensionResource(R.dimen.image_height))
             .clip(MaterialTheme.shapes.medium)
             .background(
                 color = MaterialTheme.colorScheme.tertiaryContainer,

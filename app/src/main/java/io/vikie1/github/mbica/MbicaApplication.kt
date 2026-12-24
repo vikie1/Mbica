@@ -11,8 +11,6 @@ class MbicaApplication: Application() {
         super.onCreate()
         container = MbicaApplicationContainer(this)
         cloudinaryConfig["cloud_name"] = BuildConfig.CLOUDINARY_NAME
-        cloudinaryConfig["api_key"] = BuildConfig.CLOUDINARY_API_KEY
-        cloudinaryConfig["api_secret"] = BuildConfig.CLOUDINARY_API_SECRET
         cloudinaryConfig["secure"] = true
         MediaManager.init(this, cloudinaryConfig)
     }

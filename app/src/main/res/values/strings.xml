@@ -24,4 +24,6 @@
     <string name="upload_image">Upload image</string>
     <string name="done">Done</string>
     <string name="wallpaper_updater_worker">Wallpaper updater worker</string>
+    <string name="picture_of_the_day_wallpaper">Picture of the day wallpaper</string>
+    <string name="personal_repository">Mbica ciakwa</string>
 </resources>

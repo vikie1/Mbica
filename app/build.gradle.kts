@@ -25,16 +25,6 @@ android {
         properties.load(keystoreFile.inputStream())
         buildConfigField(
             "String",
-            "CLOUDINARY_API_KEY",
-            "\"${properties.getProperty("CLOUDINARY_API_KEY")}\""
-        )
-        buildConfigField(
-            "String",
-            "CLOUDINARY_API_SECRET",
-            "\"${properties.getProperty("CLOUDINARY_API_SECRET")}\""
-        )
-        buildConfigField(
-            "String",
             "CLOUDINARY_NAME",
             "\"${properties.getProperty("CLOUDINARY_NAME")}\""
         )
@@ -42,13 +32,6 @@ android {
             "String",
             "CLOUDINARY_UPLOAD_PRESET",
             "\"${properties.getProperty("CLOUDINARY_MBICA_UPLOADS")}\""
-        )
-        buildConfigField(
-            "String",
-            "CLOUDINARY_URL",
-            "\"cloudinary://${properties.getProperty("CLOUDINARY_API_KEY")}" +
-                    ":${properties.getProperty("CLOUDINARY_API_SECRET")}" +
-                    "@${properties.getProperty("CLOUDINARY_NAME")}\""
         )
         buildConfigField(
             "String",

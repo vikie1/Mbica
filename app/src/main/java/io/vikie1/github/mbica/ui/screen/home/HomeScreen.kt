@@ -1,22 +1,35 @@
 package io.vikie1.github.mbica.ui.screen.home
 
 import android.net.Uri
+import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.material3.Card
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
+import coil3.compose.AsyncImage
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import io.vikie1.github.mbica.R
 import io.vikie1.github.mbica.ui.components.BottomNavigationBar
 import io.vikie1.github.mbica.ui.components.BottomNavigationItems
@@ -37,6 +50,7 @@ fun HomeScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
     val loadingStatus = viewModel.uploadStatus.collectAsStateWithLifecycle().value
+    val potd = viewModel.potd.collectAsStateWithLifecycle().value
 
     BottomNavigationBar(
         currentDestination = BottomNavigationItems.HOME,
@@ -49,8 +63,11 @@ fun HomeScreen(
             ) { innerPadding ->
                 PageLayout(
                     uploadStatus = loadingStatus,
+                    potd = potd,
                     onSelectImages = viewModel::uploadImage,
-                    modifier = Modifier.fillMaxSize().padding(innerPadding)
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
                 )
             }
         },
@@ -67,6 +84,7 @@ fun HomeScreen(
 @Composable
 private fun PageLayout(
     uploadStatus: LoadingStatus,
+    potd: Uri,
     modifier: Modifier = Modifier,
     onSelectImages: (List<Uri>) -> Unit = {}
 ) {
@@ -80,12 +98,40 @@ private fun PageLayout(
             ImageInputField(uploadStatus, onSelectImages)
         }
         item {
-            MyPictures()
+            Potd(
+                imageUri = potd,
+                source = R.string.personal_repository
+            )
         }
     }
 }
 
 @Composable
-private fun MyPictures(modifier: Modifier = Modifier) {
-    Box(modifier)
+private fun Potd(imageUri: Uri, @StringRes source: Int, modifier: Modifier = Modifier) {
+    Card(modifier = modifier.clickable(onClick = {})) {
+        Box {
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(imageUri)
+                    .crossfade(true)
+                    .diskCachePolicy(CachePolicy.ENABLED)
+                    .memoryCachePolicy(CachePolicy.ENABLED)
+                    .diskCacheKey(imageUri.toString())
+                    .memoryCacheKey(imageUri.toString())
+                    .build(),
+                error = painterResource(R.drawable.broken_image_24px),
+                fallback = painterResource(R.drawable.broken_image_24px),
+                placeholder = painterResource(R.drawable.broken_image_24px),
+                contentDescription = stringResource(R.string.picture_of_the_day_wallpaper),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(dimensionResource(R.dimen.image_height))
+            )
+            Card(Modifier.padding(dimensionResource(R.dimen.small))) {
+                Text(
+                    text = stringResource(source),
+                    modifier = Modifier.padding(dimensionResource(R.dimen.x_small))
+                )
+            }
+        }
+    }
 }
