@@ -25,5 +25,7 @@
     <string name="done">Done</string>
     <string name="wallpaper_updater_worker">Wallpaper updater worker</string>
     <string name="picture_of_the_day_wallpaper">Picture of the day wallpaper</string>
+    <string name="potd">POTD</string>
     <string name="personal_repository">Mbica ciakwa</string>
+    <string name="sources">Sources</string>
 </resources>
