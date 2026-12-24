@@ -53,6 +53,7 @@ data object HomeScreen: NavKey
 @Composable
 fun HomeScreen(
     navigateToSettings: () -> Unit,
+    navigateToImageView: (Uri, Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory())
 ) {
@@ -75,6 +76,7 @@ fun HomeScreen(
                     potd,
                     sources,
                     onSelectImages = viewModel::uploadImage,
+                    onImageClick = navigateToImageView,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
@@ -97,7 +99,8 @@ private fun PageLayout(
     potd: Source,
     sources: List<Source>,
     modifier: Modifier = Modifier,
-    onSelectImages: (List<Uri>) -> Unit = {}
+    onSelectImages: (List<Uri>) -> Unit = {},
+    onImageClick: (Uri, Int) -> Unit = { _, _ -> },
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -111,7 +114,8 @@ private fun PageLayout(
         item {
             ImagePreview(
                 imageUri = potd.sourceImg,
-                source = R.string.potd
+                source = R.string.potd,
+                onImageClick
             )
         }
         item(span = { GridItemSpan(2) }) {
@@ -127,14 +131,19 @@ private fun PageLayout(
             }
         }
         items(items = sources, key = { it.hashCode() }) {
-            ImagePreview(it.sourceImg, it.sourceName)
+            ImagePreview(it.sourceImg, it.sourceName, onImageClick)
         }
     }
 }
 
 @Composable
-private fun ImagePreview(imageUri: Uri, @StringRes source: Int, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.clickable(onClick = {})) {
+private fun ImagePreview(
+    imageUri: Uri,
+    @StringRes source: Int,
+    onImageClick: (Uri, Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(modifier = modifier.clickable(onClick = { onImageClick(imageUri, source) })) {
         Box {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
