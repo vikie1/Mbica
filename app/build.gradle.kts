@@ -130,6 +130,7 @@ dependencies {
     implementation(libs.cloudinary)
     implementation(libs.coil.network.okhttp)
     implementation(libs.coil.compose)
+    implementation(libs.androidx.work)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

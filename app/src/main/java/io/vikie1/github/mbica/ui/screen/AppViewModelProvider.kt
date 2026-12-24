@@ -13,7 +13,7 @@ import io.vikie1.github.mbica.ui.theme.ThemeViewModel
 object AppViewModelProvider {
     fun Factory(key: NavKey? = null) = viewModelFactory {
         initializer {
-            ScreensManagerViewModel()
+            ScreensManagerViewModel(mbicaApplication().container.periodicTasksWorkManager)
         }
 
         initializer {
