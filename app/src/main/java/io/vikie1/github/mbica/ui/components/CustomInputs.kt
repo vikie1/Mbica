@@ -43,7 +43,7 @@ fun ImageInputField(
 ) {
     val context = LocalContext.current
     var imageUri by remember { mutableStateOf(Uri.EMPTY) }
-    val pickMedia = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uriList ->
+    val pickMedia = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uriList ->
         if (uriList.isNotEmpty()) onImagesSelect(uriList)
         else Toast.makeText(context, R.string.no_media_selected, Toast.LENGTH_LONG).show()
     }
@@ -63,7 +63,7 @@ fun ImageInputField(
                 enabled = uploadStatus is LoadingStatus.Default || uploadStatus is LoadingStatus.Error || uploadStatus is LoadingStatus.Success,
                 onClick = {
                     // Launch the photo picker and let the user choose only images.
-                    pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    pickMedia.launch("image/*")
                 }
             )
     ) {
