@@ -33,7 +33,7 @@ class WallpaperUpdateWorker(
     private suspend fun setWallpaperFromPotd(
         context: Context,
         imageUri: Uri,
-        targetScreen: Int = WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
+        targetScreen: Int = WallpaperManager.FLAG_SYSTEM
     ): Result = withContext(Dispatchers.IO) {
         val wallpaperManager = WallpaperManager.getInstance(context)
 
