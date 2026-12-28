@@ -79,6 +79,7 @@ android {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
+//            isDebuggable = true
         }
     }
     compileOptions {

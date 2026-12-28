@@ -11,5 +11,5 @@
 #   public *;
 #}
 
-#-keep class com.cloudinary.** {*;}
--keep class com.cloudinary.android.*Strategy {*;}
+-keep class com.cloudinary.** {*;}
+-keep class com.cloudinary.android.** {*;}
