@@ -19,7 +19,7 @@ class PeriodicTasksWorkManager(private val context: Context) {
         workRequest.setConstraints(workerProperties.constraints)
         workManager.enqueueUniquePeriodicWork(
             context.getString(workerProperties.tag.value),
-            ExistingPeriodicWorkPolicy.REPLACE,
+            ExistingPeriodicWorkPolicy.UPDATE,
             workRequest.build()
         )
     }
