@@ -17,7 +17,7 @@ android {
         minSdk = 28
         targetSdk = 37
         versionCode = 1
-        versionName = "0.0.1"
+        versionName = "1.0.1"
 
         //load the values from .properties files
         val properties = Properties()

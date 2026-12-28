@@ -10,6 +10,11 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
     }
+    buildscript {
+        dependencies {
+            classpath("com.android.tools:r8:9.6.3") // remove on upgrade to agp 9.6
+        }
+    }
 }
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
