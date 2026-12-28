@@ -54,6 +54,7 @@ data object HomeScreen: NavKey
 fun HomeScreen(
     navigateToSettings: () -> Unit,
     navigateToImageView: (Uri, Int) -> Unit,
+    navigateToGallery: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory())
 ) {
@@ -76,7 +77,10 @@ fun HomeScreen(
                     potd,
                     sources,
                     onSelectImages = viewModel::uploadImage,
-                    onImageClick = navigateToImageView,
+                    onImageClick = { imgUri, source ->
+                        if (source == R.string.personal_repository) navigateToGallery(source)
+                        else navigateToImageView(imgUri, source)
+                    },
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding)

@@ -11,6 +11,7 @@ import io.vikie1.github.mbica.ui.components.rememberNavState
 import io.vikie1.github.mbica.ui.navigation.Navigator
 import io.vikie1.github.mbica.ui.navigation.toEntries
 import io.vikie1.github.mbica.ui.screen.home.HomeScreen
+import io.vikie1.github.mbica.ui.screen.media.GalleryScreen
 import io.vikie1.github.mbica.ui.screen.media.ImageViewScreen
 import io.vikie1.github.mbica.ui.screen.settings.SettingsScreen
 
@@ -28,6 +29,7 @@ fun ScreensManager(
         entry<HomeScreen> {
             HomeScreen(
                 navigateToSettings = { navigator.navigate(SettingsScreen) },
+                navigateToGallery = { navigator.navigate(GalleryScreen(it)) },
                 navigateToImageView = { imageUri, source ->
                     navigator.navigate(
                         ImageViewScreen(
@@ -39,16 +41,34 @@ fun ScreensManager(
                 modifier = Modifier.fillMaxSize()
             )
         }
+
         entry<SettingsScreen> {
             SettingsScreen(
                 navigateUp = { navigator.goBack() },
                 modifier = Modifier.fillMaxSize()
             )
         }
+
         entry<ImageViewScreen> { key ->
             ImageViewScreen(
                 key,
                 navigateUp = { navigator.goBack() },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+
+        entry<GalleryScreen> { key ->
+            GalleryScreen(
+                key,
+                navigateUp = { navigator.goBack() },
+                navigateToImageView = { imageUri, source ->
+                    navigator.navigate(
+                        ImageViewScreen(
+                            imageUri.toString(),
+                            source
+                        )
+                    )
+                },
                 modifier = Modifier.fillMaxSize()
             )
         }
